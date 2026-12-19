@@ -1,0 +1,26 @@
+name: Build Apple apps
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        destination:
+          - "generic/platform=iOS Simulator"
+          - "generic/platform=tvOS Simulator"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+      - name: Build ${{ matrix.destination }}
+        run: >-
+          xcodebuild -project HelloApple.xcodeproj
+          -scheme ${{ contains(matrix.destination, 'tvOS') && 'tvOS' || 'iOS' }}
+          -destination '${{ matrix.destination }}'
+          CODE_SIGNING_ALLOWED=NO build
